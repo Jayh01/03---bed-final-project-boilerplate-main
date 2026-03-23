@@ -1,0 +1,86 @@
+// prisma schema - hier beschrijf ik hoe de database eruit ziet
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// een gebruiker van de app
+model User {
+  id          String    @id @default(uuid())
+  username    String    @unique
+  password    String
+  name        String
+  email       String    @unique
+  phoneNumber String
+  pictureUrl  String
+  bookings    Booking[]
+  reviews     Review[]
+}
+
+// een host is iemand die properties aanbiedt
+model Host {
+  id          String     @id @default(uuid())
+  username    String     @unique
+  password    String
+  name        String
+  email       String     @unique
+  phoneNumber String
+  pictureUrl  String
+  aboutMe     String
+  listings    Property[]
+}
+
+// een property is een huis of kamer die verhuurd wordt
+model Property {
+  id            String    @id @default(uuid())
+  title         String
+  description   String
+  location      String
+  pricePerNight Float
+  bedroomCount  Int
+  bathRoomCount Int
+  maxGuestCount Int
+  rating        Int
+  hostId        String
+  host          Host      @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  bookings      Booking[]
+  reviews       Review[]
+  amenities     Amenity[]
+}
+
+// een boeking is een reservering van een property door een user
+model Booking {
+  id             String   @id @default(uuid())
+  checkinDate    DateTime
+  checkoutDate   DateTime
+  numberOfGuests Int
+  totalPrice     Float
+  bookingStatus  String
+  userId         String
+  propertyId     String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property       Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+// een review is een beoordeling van een property
+model Review {
+  id         String   @id @default(uuid())
+  rating     Int
+  comment    String
+  userId     String
+  propertyId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+// amenities zijn voorzieningen zoals wifi, pool, etc
+model Amenity {
+  id         String     @id @default(uuid())
+  name       String
+  properties Property[]
+}
